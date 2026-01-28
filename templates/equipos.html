@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Equipos - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">GESTIÓN DE EQUIPOS</h1>
+    <p class="page-subtitle">Administra los equipos participantes del torneo</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Formulario para agregar equipo -->
+    <div class="form-card">
+        <h3 class="form-title">Agregar Nuevo Equipo</h3>
+        <form id="form-agregar-equipo" class="team-form">
+            <input type="hidden" id="rama-seleccionada" value="femenil">
+            <div class="form-group">
+                <label for="nombre-equipo">Nombre del Equipo</label>
+                <input type="text" id="nombre-equipo" class="form-input" placeholder="Ej: Águilas FC" required>
+            </div>
+            <div class="form-group">
+                <label for="escudo-equipo">URL del Escudo (opcional)</label>
+                <input type="url" id="escudo-equipo" class="form-input" placeholder="https://ejemplo.com/escudo.png">
+            </div>
+            <button type="submit" class="btn btn-primary">Agregar Equipo</button>
+        </form>
+    </div>
+
+    <!-- Lista de equipos Femenil -->
+    <div class="equipos-section" id="equipos-femenil">
+        <h3 class="subsection-title">Equipos Femenil ({{ equipos_femenil|length }})</h3>
+        <div class="equipos-grid">
+            {% for equipo in equipos_femenil %}
+            <div class="equipo-card" data-id="{{ equipo.id }}">
+                <div class="equipo-header">
+                    {% if equipo.escudo %}
+                    <img src="{{ equipo.escudo }}" alt="{{ equipo.nombre }}" class="equipo-escudo">
+                    {% else %}
+                    <div class="equipo-escudo-placeholder">⚽</div>
+                    {% endif %}
+                    <h4 class="equipo-nombre">{{ equipo.nombre }}</h4>
+                </div>
+                <div class="equipo-actions">
+                    <button class="btn-icon btn-edit" onclick="editarEquipo('femenil', {{ equipo.id }}, '{{ equipo.nombre }}', '{{ equipo.escudo or '' }}')" title="Editar">✏️</button>
+                    <button class="btn-icon btn-delete" onclick="eliminarEquipo('femenil', {{ equipo.id }})" title="Eliminar">🗑️</button>
+                </div>
+            </div>
+            {% else %}
+            <p class="empty-message">No hay equipos registrados en esta rama. ¡Agrega el primero!</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Lista de equipos Varonil -->
+    <div class="equipos-section" id="equipos-varonil" style="display: none;">
+        <h3 class="subsection-title">Equipos Varonil ({{ equipos_varonil|length }})</h3>
+        <div class="equipos-grid">
+            {% for equipo in equipos_varonil %}
+            <div class="equipo-card" data-id="{{ equipo.id }}">
+                <div class="equipo-header">
+                    {% if equipo.escudo %}
+                    <img src="{{ equipo.escudo }}" alt="{{ equipo.nombre }}" class="equipo-escudo">
+                    {% else %}
+                    <div class="equipo-escudo-placeholder">⚽</div>
+                    {% endif %}
+                    <h4 class="equipo-nombre">{{ equipo.nombre }}</h4>
+                </div>
+                <div class="equipo-actions">
+                    <button class="btn-icon btn-edit" onclick="editarEquipo('varonil', {{ equipo.id }}, '{{ equipo.nombre }}', '{{ equipo.escudo or '' }}')" title="Editar">✏️</button>
+                    <button class="btn-icon btn-delete" onclick="eliminarEquipo('varonil', {{ equipo.id }})" title="Eliminar">🗑️</button>
+                </div>
+            </div>
+            {% else %}
+            <p class="empty-message">No hay equipos registrados en esta rama. ¡Agrega el primero!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal para editar equipo -->
+<div id="modal-editar" class="modal">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <h3 class="modal-title">Editar Equipo</h3>
+        <form id="form-editar-equipo">
+            <input type="hidden" id="edit-rama">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label for="edit-nombre">Nombre del Equipo</label>
+                <input type="text" id="edit-nombre" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-escudo">URL del Escudo</label>
+                <input type="url" id="edit-escudo" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('rama-seleccionada').value = rama;
+        
+        document.getElementById('equipos-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('equipos-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Agregar equipo
+document.getElementById('form-agregar-equipo').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const rama = document.getElementById('rama-seleccionada').value;
+    const nombre = document.getElementById('nombre-equipo').value;
+    const escudo = document.getElementById('escudo-equipo').value;
+    
+    try {
+        const response = await fetch('/api/equipos', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({rama, nombre, escudo})
+        });
+        
+        if (response.ok) {
+            showNotification('Equipo agregado exitosamente', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            const error = await response.json();
+            showNotification(error.error || 'Error al agregar equipo', 'error');
+        }
+    } catch (error) {
+        showNotification('Error de conexión', 'error');
+    }
+});
+
+// Eliminar equipo
+async function eliminarEquipo(rama, id) {
+    if (!confirm('¿Estás seguro de eliminar este equipo?')) return;
+    
+    try {
+        const response = await fetch(`/api/equipos/${rama}/${id}`, {method: 'DELETE'});
+        if (response.ok) {
+            showNotification('Equipo eliminado', 'success');
+            setTimeout(() => location.reload(), 1000);
+        }
+    } catch (error) {
+        showNotification('Error al eliminar', 'error');
+    }
+}
+
+// Editar equipo
+function editarEquipo(rama, id, nombre, escudo) {
+    document.getElementById('edit-rama').value = rama;
+    document.getElementById('edit-id').value = id;
+    document.getElementById('edit-nombre').value = nombre;
+    document.getElementById('edit-escudo').value = escudo;
+    document.getElementById('modal-editar').style.display = 'flex';
+}
+
+// Cerrar modal
+document.querySelector('.modal-close').addEventListener('click', function() {
+    document.getElementById('modal-editar').style.display = 'none';
+});
+
+// Guardar edición
+document.getElementById('form-editar-equipo').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const rama = document.getElementById('edit-rama').value;
+    const id = document.getElementById('edit-id').value;
+    const nombre = document.getElementById('edit-nombre').value;
+    const escudo = document.getElementById('edit-escudo').value;
+    
+    try {
+        const response = await fetch(`/api/equipos/${rama}/${id}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({nombre, escudo})
+        });
+        
+        if (response.ok) {
+            showNotification('Equipo actualizado', 'success');
+            setTimeout(() => location.reload(), 1000);
+        }
+    } catch (error) {
+        showNotification('Error al actualizar', 'error');
+    }
+});
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

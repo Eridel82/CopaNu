@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Calendario - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">EDITAR CALENDARIO</h1>
+    <p class="page-subtitle">Modifica fechas, horarios y árbitros de los partidos</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Calendario Femenil -->
+    <div class="editar-calendario-section" id="calendario-femenil">
+        {% if partidos_femenil %}
+        <div class="calendario-info-box">
+            <p>📅 <strong>Total de partidos:</strong> {{ partidos_femenil|length }}</p>
+            <p>🏆 <strong>Jornadas:</strong> {{ partidos_femenil|map(attribute='jornada')|unique|list|length }}</p>
+            <p>💡 <strong>Tip:</strong> Los cambios se guardan automáticamente al modificar cada campo</p>
+        </div>
+
+        <div class="partidos-editar-grid">
+            {% for partido in partidos_femenil | sort(attribute='fecha') %}
+            <div class="partido-editar-card {% if partido.jugado %}partido-finalizado-edit{% endif %}" 
+                 data-partido-id="{{ partido.id }}">
+                <div class="partido-editar-header">
+                    <span class="jornada-label">JORNADA {{ partido.jornada }}</span>
+                    {% if partido.jugado %}
+                    <span class="estado-badge finalizado">FINALIZADO</span>
+                    {% else %}
+                    <span class="estado-badge pendiente">PENDIENTE</span>
+                    {% endif %}
+                </div>
+
+                <div class="partido-equipos-edit">
+                    <div class="equipo-edit">{{ partido.local }}</div>
+                    <div class="vs-edit">VS</div>
+                    <div class="equipo-edit">{{ partido.visitante }}</div>
+                </div>
+
+                {% if not partido.jugado %}
+                <div class="partido-campos-edit">
+                    <div class="campo-edit">
+                        <label>📅 Fecha</label>
+                        <input type="date" 
+                               class="input-edit" 
+                               value="{{ partido.fecha }}"
+                               onchange="actualizarCampoPartido('femenil', {{ partido.id }}, 'fecha', this.value)">
+                    </div>
+                    <div class="campo-edit">
+                        <label>🕐 Hora</label>
+                        <input type="time" 
+                               class="input-edit" 
+                               value="{{ partido.hora }}"
+                               onchange="actualizarCampoPartido('femenil', {{ partido.id }}, 'hora', this.value)">
+                    </div>
+                    <div class="campo-edit full-width">
+                        <label>👨‍⚖️ Árbitro</label>
+                        <input type="text" 
+                               class="input-edit" 
+                               placeholder="Nombre del árbitro"
+                               value="{{ partido.arbitro or '' }}"
+                               onchange="actualizarCampoPartido('femenil', {{ partido.id }}, 'arbitro', this.value)">
+                    </div>
+                </div>
+                {% else %}
+                <div class="partido-info-finalizado">
+                    <p><strong>Resultado:</strong> {{ partido.goles_local }} - {{ partido.goles_visitante }}</p>
+                    <p><strong>Fecha:</strong> {{ partido.fecha }} - {{ partido.hora }}</p>
+                    {% if partido.arbitro %}
+                    <p><strong>Árbitro:</strong> {{ partido.arbitro }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p class="empty-message">No hay partidos programados en esta rama.</p>
+            <p class="empty-hint">Genera el calendario desde el panel de administración.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Calendario Varonil -->
+    <div class="editar-calendario-section" id="calendario-varonil" style="display: none;">
+        {% if partidos_varonil %}
+        <div class="calendario-info-box">
+            <p>📅 <strong>Total de partidos:</strong> {{ partidos_varonil|length }}</p>
+            <p>🏆 <strong>Jornadas:</strong> {{ partidos_varonil|map(attribute='jornada')|unique|list|length }}</p>
+            <p>💡 <strong>Tip:</strong> Los cambios se guardan automáticamente al modificar cada campo</p>
+        </div>
+
+        <div class="partidos-editar-grid">
+            {% for partido in partidos_varonil | sort(attribute='fecha') %}
+            <div class="partido-editar-card {% if partido.jugado %}partido-finalizado-edit{% endif %}" 
+                 data-partido-id="{{ partido.id }}">
+                <div class="partido-editar-header">
+                    <span class="jornada-label">JORNADA {{ partido.jornada }}</span>
+                    {% if partido.jugado %}
+                    <span class="estado-badge finalizado">FINALIZADO</span>
+                    {% else %}
+                    <span class="estado-badge pendiente">PENDIENTE</span>
+                    {% endif %}
+                </div>
+
+                <div class="partido-equipos-edit">
+                    <div class="equipo-edit">{{ partido.local }}</div>
+                    <div class="vs-edit">VS</div>
+                    <div class="equipo-edit">{{ partido.visitante }}</div>
+                </div>
+
+                {% if not partido.jugado %}
+                <div class="partido-campos-edit">
+                    <div class="campo-edit">
+                        <label>📅 Fecha</label>
+                        <input type="date" 
+                               class="input-edit" 
+                               value="{{ partido.fecha }}"
+                               onchange="actualizarCampoPartido('varonil', {{ partido.id }}, 'fecha', this.value)">
+                    </div>
+                    <div class="campo-edit">
+                        <label>🕐 Hora</label>
+                        <input type="time" 
+                               class="input-edit" 
+                               value="{{ partido.hora }}"
+                               onchange="actualizarCampoPartido('varonil', {{ partido.id }}, 'hora', this.value)">
+                    </div>
+                    <div class="campo-edit full-width">
+                        <label>👨‍⚖️ Árbitro</label>
+                        <input type="text" 
+                               class="input-edit" 
+                               placeholder="Nombre del árbitro"
+                               value="{{ partido.arbitro or '' }}"
+                               onchange="actualizarCampoPartido('varonil', {{ partido.id }}, 'arbitro', this.value)">
+                    </div>
+                </div>
+                {% else %}
+                <div class="partido-info-finalizado">
+                    <p><strong>Resultado:</strong> {{ partido.goles_local }} - {{ partido.goles_visitante }}</p>
+                    <p><strong>Fecha:</strong> {{ partido.fecha }} - {{ partido.hora }}</p>
+                    {% if partido.arbitro %}
+                    <p><strong>Árbitro:</strong> {{ partido.arbitro }}</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p class="empty-message">No hay partidos programados en esta rama.</p>
+            <p class="empty-hint">Genera el calendario desde el panel de administración.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="acciones-footer">
+        <a href="{{ url_for('admin') }}" class="btn btn-outline">← Volver al Panel Admin</a>
+        <a href="{{ url_for('calendario') }}" class="btn btn-primary">Ver Calendario Público</a>
+    </div>
+</div>
+
+<style>
+.calendario-info-box {
+    background: rgba(0, 217, 255, 0.1);
+    border: 2px solid rgba(0, 217, 255, 0.3);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.calendario-info-box p {
+    margin: 0.5rem 0;
+    color: var(--color-gray-light);
+}
+
+.partidos-editar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.partido-editar-card {
+    background: var(--color-dark-light);
+    border: 2px solid rgba(0, 217, 255, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: var(--transition);
+}
+
+.partido-editar-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.partido-finalizado-edit {
+    border-color: rgba(76, 175, 80, 0.3);
+    background: rgba(76, 175, 80, 0.05);
+}
+
+.partido-editar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+}
+
+.jornada-label {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--color-primary);
+}
+
+.estado-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.estado-badge.finalizado {
+    background: var(--color-success);
+    color: var(--color-white);
+}
+
+.estado-badge.pendiente {
+    background: var(--color-warning);
+    color: var(--color-dark);
+}
+
+.partido-equipos-edit {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+}
+
+.equipo-edit {
+    font-weight: 700;
+    color: var(--color-white);
+    text-align: center;
+    font-size: 1rem;
+}
+
+.vs-edit {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--color-gray);
+}
+
+.partido-campos-edit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.campo-edit {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.campo-edit.full-width {
+    grid-column: 1 / -1;
+}
+
+.campo-edit label {
+    font-size: 0.9rem;
+    color: var(--color-gray-light);
+    font-weight: 600;
+}
+
+.input-edit {
+    padding: 0.7rem;
+    background: var(--color-dark);
+    border: 2px solid rgba(0, 217, 255, 0.2);
+    border-radius: 8px;
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.input-edit:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+}
+
+.partido-info-finalizado {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: rgba(76, 175, 80, 0.1);
+    border-radius: 8px;
+}
+
+.partido-info-finalizado p {
+    margin: 0.5rem 0;
+    color: var(--color-gray-light);
+}
+
+.acciones-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 2px solid rgba(0, 217, 255, 0.2);
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .partidos-editar-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .acciones-footer {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('calendario-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('calendario-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Actualizar campo de partido
+async function actualizarCampoPartido(rama, partidoId, campo, valor) {
+    const card = document.querySelector(`[data-partido-id="${partidoId}"]`);
+    
+    // Indicador visual de guardando
+    if (card) {
+        card.style.opacity = '0.6';
+    }
+    
+    try {
+        const response = await fetch(`/api/partidos/${rama}/${partidoId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({[campo]: valor})
+        });
+        
+        if (response.ok) {
+            showNotification(`${campo === 'fecha' ? 'Fecha' : campo === 'hora' ? 'Hora' : 'Árbitro'} actualizado`, 'success');
+            if (card) {
+                card.style.opacity = '1';
+                // Efecto de guardado exitoso
+                card.style.borderColor = 'var(--color-success)';
+                setTimeout(() => {
+                    card.style.borderColor = 'rgba(0, 217, 255, 0.2)';
+                }, 1000);
+            }
+        } else {
+            showNotification('Error al actualizar', 'error');
+            if (card) card.style.opacity = '1';
+        }
+    } catch (error) {
+        showNotification('Error de conexión', 'error');
+        if (card) card.style.opacity = '1';
+    }
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+</script>
+{% endblock %}

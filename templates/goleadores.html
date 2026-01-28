@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Goleadores - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">TABLA DE GOLEADORES</h1>
+    <p class="page-subtitle">Los máximos artilleros del torneo</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Goleadores Femenil -->
+    <div class="goleadores-section" id="goleadores-femenil">
+        {% if goleadores_femenil %}
+        <div class="podio-container">
+            {% if goleadores_femenil|length > 0 %}
+            <div class="podio-item primer-lugar">
+                <div class="podio-medal">🥇</div>
+                <div class="podio-goles">{{ goleadores_femenil[0].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_femenil[0].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_femenil[0].equipo }}</div>
+            </div>
+            {% endif %}
+            
+            {% if goleadores_femenil|length > 1 %}
+            <div class="podio-item segundo-lugar">
+                <div class="podio-medal">🥈</div>
+                <div class="podio-goles">{{ goleadores_femenil[1].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_femenil[1].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_femenil[1].equipo }}</div>
+            </div>
+            {% endif %}
+            
+            {% if goleadores_femenil|length > 2 %}
+            <div class="podio-item tercer-lugar">
+                <div class="podio-medal">🥉</div>
+                <div class="podio-goles">{{ goleadores_femenil[2].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_femenil[2].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_femenil[2].equipo }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="goleadores-tabla">
+            <h3 class="subsection-title">RANKING COMPLETO FEMENIL</h3>
+            <div class="tabla-responsive">
+                <table class="tabla-goleadores">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">#</th>
+                            <th class="col-jugador">JUGADOR</th>
+                            <th class="col-equipo-gol">EQUIPO</th>
+                            <th class="col-goles">GOLES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for goleador in goleadores_femenil %}
+                        <tr class="{% if loop.index == 1 %}primer-lugar-row{% elif loop.index == 2 %}segundo-lugar-row{% elif loop.index == 3 %}tercer-lugar-row{% endif %}">
+                            <td class="col-pos">{{ loop.index }}</td>
+                            <td class="col-jugador">
+                                <strong>{{ goleador.jugador }}</strong>
+                            </td>
+                            <td class="col-equipo-gol">{{ goleador.equipo }}</td>
+                            <td class="col-goles">
+                                <span class="goles-badge">⚽ {{ goleador.goles }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">⚽</div>
+            <p class="empty-message">Aún no hay goleadores registrados en esta rama.</p>
+            <p class="empty-hint">Los goles se registran al capturar los resultados de los partidos.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Goleadores Varonil -->
+    <div class="goleadores-section" id="goleadores-varonil" style="display: none;">
+        {% if goleadores_varonil %}
+        <div class="podio-container">
+            {% if goleadores_varonil|length > 0 %}
+            <div class="podio-item primer-lugar">
+                <div class="podio-medal">🥇</div>
+                <div class="podio-goles">{{ goleadores_varonil[0].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_varonil[0].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_varonil[0].equipo }}</div>
+            </div>
+            {% endif %}
+            
+            {% if goleadores_varonil|length > 1 %}
+            <div class="podio-item segundo-lugar">
+                <div class="podio-medal">🥈</div>
+                <div class="podio-goles">{{ goleadores_varonil[1].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_varonil[1].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_varonil[1].equipo }}</div>
+            </div>
+            {% endif %}
+            
+            {% if goleadores_varonil|length > 2 %}
+            <div class="podio-item tercer-lugar">
+                <div class="podio-medal">🥉</div>
+                <div class="podio-goles">{{ goleadores_varonil[2].goles }}</div>
+                <div class="podio-nombre">{{ goleadores_varonil[2].jugador }}</div>
+                <div class="podio-equipo">{{ goleadores_varonil[2].equipo }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="goleadores-tabla">
+            <h3 class="subsection-title">RANKING COMPLETO VARONIL</h3>
+            <div class="tabla-responsive">
+                <table class="tabla-goleadores">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">#</th>
+                            <th class="col-jugador">JUGADOR</th>
+                            <th class="col-equipo-gol">EQUIPO</th>
+                            <th class="col-goles">GOLES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for goleador in goleadores_varonil %}
+                        <tr class="{% if loop.index == 1 %}primer-lugar-row{% elif loop.index == 2 %}segundo-lugar-row{% elif loop.index == 3 %}tercer-lugar-row{% endif %}">
+                            <td class="col-pos">{{ loop.index }}</td>
+                            <td class="col-jugador">
+                                <strong>{{ goleador.jugador }}</strong>
+                            </td>
+                            <td class="col-equipo-gol">{{ goleador.equipo }}</td>
+                            <td class="col-goles">
+                                <span class="goles-badge">⚽ {{ goleador.goles }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">⚽</div>
+            <p class="empty-message">Aún no hay goleadores registrados en esta rama.</p>
+            <p class="empty-hint">Los goles se registran al capturar los resultados de los partidos.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('goleadores-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('goleadores-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Animación de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const podioItems = document.querySelectorAll('.podio-item');
+    podioItems.forEach((item, index) => {
+        item.style.animationDelay = `${index * 0.2}s`;
+    });
+});
+</script>
+{% endblock %}

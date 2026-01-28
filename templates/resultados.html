@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">REGISTRO DE RESULTADOS</h1>
+    <p class="page-subtitle">Captura los marcadores y goleadores de cada partido</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Resultados Femenil -->
+    <div class="resultados-section" id="resultados-femenil">
+        <h3 class="subsection-title">Partidos Pendientes - Femenil</h3>
+        {% set partidos_pendientes_femenil = partidos_femenil | selectattr('jugado', 'equalto', False) | list %}
+        {% if partidos_pendientes_femenil %}
+            <div class="resultados-grid">
+                {% for partido in partidos_pendientes_femenil %}
+                <div class="resultado-card">
+                    <div class="resultado-header">
+                        <span class="jornada-badge">J{{ partido.jornada }}</span>
+                        <span class="fecha-info">{{ partido.fecha }} - {{ partido.hora }}</span>
+                    </div>
+                    
+                    <form class="resultado-form" onsubmit="registrarResultado(event, 'femenil', {{ partido.id }})">
+                        <div class="resultado-equipos">
+                            <div class="resultado-equipo">
+                                <label class="equipo-label">{{ partido.local }}</label>
+                                <input type="number" class="goles-input" name="goles_local" min="0" value="0" required>
+                            </div>
+                            <div class="resultado-vs">VS</div>
+                            <div class="resultado-equipo">
+                                <label class="equipo-label">{{ partido.visitante }}</label>
+                                <input type="number" class="goles-input" name="goles_visitante" min="0" value="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="goleadores-section">
+                            <label class="section-label">Goleadores (opcional)</label>
+                            <div id="goleadores-{{ partido.id }}" class="goleadores-list"></div>
+                            <button type="button" class="btn-add-goleador" onclick="agregarGoleador({{ partido.id }}, 'femenil')">
+                                + Agregar Goleador
+                            </button>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Registrar Resultado</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No hay partidos pendientes en esta rama.</p>
+        {% endif %}
+        
+        <h3 class="subsection-title mt-4">Partidos Finalizados - Femenil</h3>
+        {% set partidos_finalizados_femenil = partidos_femenil | selectattr('jugado', 'equalto', True) | list %}
+        {% if partidos_finalizados_femenil %}
+            <div class="partidos-list">
+                {% for partido in partidos_finalizados_femenil %}
+                <div class="partido-finalizado">
+                    <div class="partido-info">
+                        <span class="jornada-badge">J{{ partido.jornada }}</span>
+                        <div class="equipos-resultado">
+                            <span class="equipo">{{ partido.local }}</span>
+                            <span class="marcador-final">{{ partido.goles_local }} - {{ partido.goles_visitante }}</span>
+                            <span class="equipo">{{ partido.visitante }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">Aún no hay partidos finalizados.</p>
+        {% endif %}
+    </div>
+
+    <!-- Resultados Varonil -->
+    <div class="resultados-section" id="resultados-varonil" style="display: none;">
+        <h3 class="subsection-title">Partidos Pendientes - Varonil</h3>
+        {% set partidos_pendientes_varonil = partidos_varonil | selectattr('jugado', 'equalto', False) | list %}
+        {% if partidos_pendientes_varonil %}
+            <div class="resultados-grid">
+                {% for partido in partidos_pendientes_varonil %}
+                <div class="resultado-card">
+                    <div class="resultado-header">
+                        <span class="jornada-badge">J{{ partido.jornada }}</span>
+                        <span class="fecha-info">{{ partido.fecha }} - {{ partido.hora }}</span>
+                    </div>
+                    
+                    <form class="resultado-form" onsubmit="registrarResultado(event, 'varonil', {{ partido.id }})">
+                        <div class="resultado-equipos">
+                            <div class="resultado-equipo">
+                                <label class="equipo-label">{{ partido.local }}</label>
+                                <input type="number" class="goles-input" name="goles_local" min="0" value="0" required>
+                            </div>
+                            <div class="resultado-vs">VS</div>
+                            <div class="resultado-equipo">
+                                <label class="equipo-label">{{ partido.visitante }}</label>
+                                <input type="number" class="goles-input" name="goles_visitante" min="0" value="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="goleadores-section">
+                            <label class="section-label">Goleadores (opcional)</label>
+                            <div id="goleadores-{{ partido.id }}" class="goleadores-list"></div>
+                            <button type="button" class="btn-add-goleador" onclick="agregarGoleador({{ partido.id }}, 'varonil')">
+                                + Agregar Goleador
+                            </button>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success">Registrar Resultado</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No hay partidos pendientes en esta rama.</p>
+        {% endif %}
+        
+        <h3 class="subsection-title mt-4">Partidos Finalizados - Varonil</h3>
+        {% set partidos_finalizados_varonil = partidos_varonil | selectattr('jugado', 'equalto', True) | list %}
+        {% if partidos_finalizados_varonil %}
+            <div class="partidos-list">
+                {% for partido in partidos_finalizados_varonil %}
+                <div class="partido-finalizado">
+                    <div class="partido-info">
+                        <span class="jornada-badge">J{{ partido.jornada }}</span>
+                        <div class="equipos-resultado">
+                            <span class="equipo">{{ partido.local }}</span>
+                            <span class="marcador-final">{{ partido.goles_local }} - {{ partido.goles_visitante }}</span>
+                            <span class="equipo">{{ partido.visitante }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">Aún no hay partidos finalizados.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+const equiposFemenil = {{ equipos_femenil | tojson }};
+const equiposVaronil = {{ equipos_varonil | tojson }};
+
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('resultados-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('resultados-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Agregar goleador
+function agregarGoleador(partidoId, rama) {
+    const container = document.getElementById(`goleadores-${partidoId}`);
+    const equipos = rama === 'femenil' ? equiposFemenil : equiposVaronil;
+    
+    const goleadorDiv = document.createElement('div');
+    goleadorDiv.className = 'goleador-item';
+    goleadorDiv.innerHTML = `
+        <input type="text" class="form-input" placeholder="Nombre del jugador" name="jugador[]" required>
+        <select class="form-select" name="equipo[]" required>
+            <option value="">Seleccionar equipo</option>
+            ${equipos.map(e => `<option value="${e.nombre}">${e.nombre}</option>`).join('')}
+        </select>
+        <button type="button" class="btn-remove" onclick="this.parentElement.remove()">✕</button>
+    `;
+    
+    container.appendChild(goleadorDiv);
+}
+
+// Registrar resultado
+async function registrarResultado(event, rama, partidoId) {
+    event.preventDefault();
+    const form = event.target;
+    
+    const golesLocal = parseInt(form.goles_local.value);
+    const golesVisitante = parseInt(form.goles_visitante.value);
+    
+    const jugadores = form.querySelectorAll('input[name="jugador[]"]');
+    const equipos = form.querySelectorAll('select[name="equipo[]"]');
+    
+    const goleadores = [];
+    jugadores.forEach((jugador, index) => {
+        if (jugador.value && equipos[index].value) {
+            goleadores.push({
+                jugador: jugador.value,
+                equipo: equipos[index].value
+            });
+        }
+    });
+    
+    try {
+        const response = await fetch(`/api/partidos/${rama}/${partidoId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                goles_local: golesLocal,
+                goles_visitante: golesVisitante,
+                goleadores: goleadores
+            })
+        });
+        
+        if (response.ok) {
+            showNotification('Resultado registrado exitosamente', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            showNotification('Error al registrar resultado', 'error');
+        }
+    } catch (error) {
+        showNotification('Error de conexión', 'error');
+    }
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

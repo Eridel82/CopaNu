@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Fase Final - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">FASE FINAL</h1>
+    <p class="page-subtitle">Llaves del torneo hacia el campeonato</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Fase Final Femenil -->
+    <div class="fase-final-section" id="fase-femenil">
+        <div class="clasificados-section">
+            <h3 class="subsection-title">EQUIPOS CLASIFICADOS</h3>
+            {% if clasificados_femenil|length >= 8 %}
+            <div class="clasificados-grid">
+                {% for equipo in clasificados_femenil[:8] %}
+                <div class="clasificado-card">
+                    <span class="clasificado-pos">{{ loop.index }}°</span>
+                    <span class="clasificado-nombre">{{ equipo.nombre }}</span>
+                    <span class="clasificado-pts">{{ equipo.pts }} pts</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-message">Se necesitan al menos 8 equipos clasificados para generar la fase final.</p>
+            {% endif %}
+        </div>
+
+        {% if clasificados_femenil|length >= 8 %}
+        <div class="generar-section">
+            <button class="btn btn-primary" onclick="generarFaseFinal('femenil')">
+                Generar Fase Final
+            </button>
+        </div>
+        {% endif %}
+
+        {% if partidos_femenil.cuartos|length > 0 %}
+        <div class="llaves-container">
+            <div class="fase-box">
+                <h4 class="fase-titulo">CUARTOS DE FINAL</h4>
+                <div class="llaves-cuartos">
+                    {% for partido in partidos_femenil.cuartos %}
+                    <div class="llave-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if partidos_femenil.semifinal|length > 0 %}
+            <div class="fase-box">
+                <h4 class="fase-titulo">SEMIFINAL</h4>
+                <div class="llaves-semifinal">
+                    {% for partido in partidos_femenil.semifinal %}
+                    <div class="llave-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if partidos_femenil.final|length > 0 %}
+            <div class="fase-box final-box">
+                <h4 class="fase-titulo">🏆 FINAL 🏆</h4>
+                <div class="llaves-final">
+                    {% for partido in partidos_femenil.final %}
+                    <div class="llave-partido final-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}campeon{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}campeon{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Fase Final Varonil -->
+    <div class="fase-final-section" id="fase-varonil" style="display: none;">
+        <div class="clasificados-section">
+            <h3 class="subsection-title">EQUIPOS CLASIFICADOS</h3>
+            {% if clasificados_varonil|length >= 8 %}
+            <div class="clasificados-grid">
+                {% for equipo in clasificados_varonil[:8] %}
+                <div class="clasificado-card">
+                    <span class="clasificado-pos">{{ loop.index }}°</span>
+                    <span class="clasificado-nombre">{{ equipo.nombre }}</span>
+                    <span class="clasificado-pts">{{ equipo.pts }} pts</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-message">Se necesitan al menos 8 equipos clasificados para generar la fase final.</p>
+            {% endif %}
+        </div>
+
+        {% if clasificados_varonil|length >= 8 %}
+        <div class="generar-section">
+            <button class="btn btn-primary" onclick="generarFaseFinal('varonil')">
+                Generar Fase Final
+            </button>
+        </div>
+        {% endif %}
+
+        {% if partidos_varonil.cuartos|length > 0 %}
+        <div class="llaves-container">
+            <div class="fase-box">
+                <h4 class="fase-titulo">CUARTOS DE FINAL</h4>
+                <div class="llaves-cuartos">
+                    {% for partido in partidos_varonil.cuartos %}
+                    <div class="llave-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if partidos_varonil.semifinal|length > 0 %}
+            <div class="fase-box">
+                <h4 class="fase-titulo">SEMIFINAL</h4>
+                <div class="llaves-semifinal">
+                    {% for partido in partidos_varonil.semifinal %}
+                    <div class="llave-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}ganador{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if partidos_varonil.final|length > 0 %}
+            <div class="fase-box final-box">
+                <h4 class="fase-titulo">🏆 FINAL 🏆</h4>
+                <div class="llaves-final">
+                    {% for partido in partidos_varonil.final %}
+                    <div class="llave-partido final-partido {% if partido.jugado %}jugado{% endif %}">
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_local > partido.goles_visitante %}campeon{% endif %}">
+                            <span class="equipo-nombre">{{ partido.local }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_local }}{% endif %}</span>
+                        </div>
+                        <div class="llave-vs">VS</div>
+                        <div class="llave-equipo {% if partido.jugado and partido.goles_visitante > partido.goles_local %}campeon{% endif %}">
+                            <span class="equipo-nombre">{{ partido.visitante }}</span>
+                            <span class="equipo-goles">{% if partido.jugado %}{{ partido.goles_visitante }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('fase-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('fase-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Generar fase final
+async function generarFaseFinal(rama) {
+    if (!confirm(`¿Generar la fase final para la rama ${rama}?`)) return;
+    
+    try {
+        const response = await fetch('/api/fase-final/generar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({rama})
+        });
+        
+        if (response.ok) {
+            showNotification('Fase final generada exitosamente', 'success');
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            const error = await response.json();
+            showNotification(error.error || 'Error al generar fase final', 'error');
+        }
+    } catch (error) {
+        showNotification('Error de conexión', 'error');
+    }
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

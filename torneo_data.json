@@ -1,0 +1,32 @@
+{
+  "equipos": {
+    "femenil": [],
+    "varonil": []
+  },
+  "jugadores": {
+    "femenil": [],
+    "varonil": []
+  },
+  "partidos": {
+    "femenil": {
+      "fase_regular": [],
+      "fase_final": {
+        "cuartos": [],
+        "semifinal": [],
+        "final": []
+      }
+    },
+    "varonil": {
+      "fase_regular": [],
+      "fase_final": {
+        "cuartos": [],
+        "semifinal": [],
+        "final": []
+      }
+    }
+  },
+  "configuracion": {
+    "fase_actual": "regular",
+    "clasificados_fase_final": 8
+  }
+}

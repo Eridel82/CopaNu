@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - Torneo de Fútbol 2026{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="hero-badge">TEMPORADA 2026</div>
+        <h1 class="hero-title">
+            <span class="title-line">TORNEO</span>
+            <span class="title-line highlight-large">DE FÚTBOL</span>
+        </h1>
+        <p class="hero-subtitle">Sistema de gestión profesional para competiciones deportivas</p>
+        <div class="hero-stats">
+            <div class="stat-card" id="stat-equipos">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Equipos Registrados</div>
+            </div>
+            <div class="stat-card" id="stat-partidos">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Partidos Programados</div>
+            </div>
+            <div class="stat-card" id="stat-goles">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Goles Anotados</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-ramas">
+    <div class="container">
+        <h2 class="section-title">RAMAS DEL TORNEO</h2>
+        <div class="ramas-grid">
+            <div class="rama-card rama-femenil">
+                <div class="rama-icon">👩⚽</div>
+                <h3 class="rama-title">RAMA FEMENIL</h3>
+                <p class="rama-description">Categoría femenil con equipos de alto rendimiento competitivo</p>
+                <div class="rama-actions">
+                    <a href="{{ url_for('equipos') }}?rama=femenil" class="btn btn-femenil">Ver Equipos</a>
+                    <a href="{{ url_for('tablas') }}?rama=femenil" class="btn btn-outline-femenil">Tabla</a>
+                </div>
+            </div>
+            <div class="rama-card rama-varonil">
+                <div class="rama-icon">👨⚽</div>
+                <h3 class="rama-title">RAMA VARONIL</h3>
+                <p class="rama-description">Categoría varonil con equipos de élite y gran competitividad</p>
+                <div class="rama-actions">
+                    <a href="{{ url_for('equipos') }}?rama=varonil" class="btn btn-varonil">Ver Equipos</a>
+                    <a href="{{ url_for('tablas') }}?rama=varonil" class="btn btn-outline-varonil">Tabla</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-features">
+    <div class="container">
+        <h2 class="section-title">CARACTERÍSTICAS DEL SISTEMA</h2>
+        <div class="features-grid">
+            <div class="feature-item">
+                <div class="feature-icon">📋</div>
+                <h4>Gestión de Equipos</h4>
+                <p>Registro completo de equipos por rama con escudos y datos</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🗓️</div>
+                <h4>Calendario Inteligente</h4>
+                <p>Generación automática de partidos ida y vuelta con jornadas</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🏆</div>
+                <h4>Tabla de Posiciones</h4>
+                <p>Actualización automática con puntos, goles y diferencia</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">⚽</div>
+                <h4>Registro de Goleadores</h4>
+                <p>Estadísticas detalladas de goleadores por rama</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🎯</div>
+                <h4>Fase Final</h4>
+                <p>Sistema de llaves desde cuartos hasta la gran final</p>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">👨‍💼</div>
+                <h4>Panel Admin</h4>
+                <p>Control total del torneo desde un solo lugar</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Animar estadísticas al cargar
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            animateNumber('stat-equipos', data.equipos || 0);
+            animateNumber('stat-partidos', data.partidos || 0);
+            animateNumber('stat-goles', data.goles || 0);
+        })
+        .catch(() => {
+            // Valores de ejemplo si no hay API
+            animateNumber('stat-equipos', 16);
+            animateNumber('stat-partidos', 48);
+            animateNumber('stat-goles', 127);
+        });
+});
+
+function animateNumber(elementId, target) {
+    const element = document.getElementById(elementId);
+    const numberEl = element.querySelector('.stat-number');
+    let current = 0;
+    const increment = target / 50;
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            numberEl.textContent = target;
+            clearInterval(timer);
+        } else {
+            numberEl.textContent = Math.floor(current);
+        }
+    }, 30);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">CALENDARIO DE PARTIDOS</h1>
+    <p class="page-subtitle">Consulta todos los enfrentamientos programados</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <div class="filter-group">
+            <label>Filtrar por Jornada:</label>
+            <select id="filtro-jornada-femenil" class="form-select">
+                <option value="">Todas las jornadas</option>
+            </select>
+            <select id="filtro-jornada-varonil" class="form-select" style="display: none;">
+                <option value="">Todas las jornadas</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Estado:</label>
+            <select id="filtro-estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendientes</option>
+                <option value="jugado">Jugados</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Partidos Femenil -->
+    <div class="partidos-section" id="partidos-femenil">
+        <h3 class="subsection-title">Partidos Rama Femenil</h3>
+        {% if partidos_femenil %}
+            <div class="partidos-list">
+                {% for partido in partidos_femenil | sort(attribute='jornada') %}
+                <div class="partido-card {% if partido.jugado %}partido-jugado{% endif %}" 
+                     data-jornada="{{ partido.jornada }}" 
+                     data-estado="{% if partido.jugado %}jugado{% else %}pendiente{% endif %}">
+                    <div class="partido-header">
+                        <span class="partido-jornada">JORNADA {{ partido.jornada }}</span>
+                        <span class="partido-fecha">{{ partido.fecha }} - {{ partido.hora }}</span>
+                    </div>
+                    <div class="partido-equipos">
+                        <div class="equipo-info equipo-local">
+                            <div class="equipo-escudo-mini">⚽</div>
+                            <span class="equipo-nombre-partido">{{ partido.local }}</span>
+                        </div>
+                        <div class="partido-resultado">
+                            {% if partido.jugado %}
+                            <span class="marcador">{{ partido.goles_local }} - {{ partido.goles_visitante }}</span>
+                            {% else %}
+                            <span class="vs">VS</span>
+                            {% endif %}
+                        </div>
+                        <div class="equipo-info equipo-visitante">
+                            <span class="equipo-nombre-partido">{{ partido.visitante }}</span>
+                            <div class="equipo-escudo-mini">⚽</div>
+                        </div>
+                    </div>
+                    {% if partido.arbitro %}
+                    <div class="partido-arbitro">
+                        <span>🔷 Árbitro: {{ partido.arbitro }}</span>
+                    </div>
+                    {% endif %}
+                    {% if partido.jugado %}
+                    <div class="partido-estado-badge finalizado">FINALIZADO</div>
+                    {% else %}
+                    <div class="partido-estado-badge pendiente">PENDIENTE</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No hay partidos programados. Genera el calendario desde el panel de administración.</p>
+        {% endif %}
+    </div>
+
+    <!-- Partidos Varonil -->
+    <div class="partidos-section" id="partidos-varonil" style="display: none;">
+        <h3 class="subsection-title">Partidos Rama Varonil</h3>
+        {% if partidos_varonil %}
+            <div class="partidos-list">
+                {% for partido in partidos_varonil | sort(attribute='jornada') %}
+                <div class="partido-card {% if partido.jugado %}partido-jugado{% endif %}" 
+                     data-jornada="{{ partido.jornada }}" 
+                     data-estado="{% if partido.jugado %}jugado{% else %}pendiente{% endif %}">
+                    <div class="partido-header">
+                        <span class="partido-jornada">JORNADA {{ partido.jornada }}</span>
+                        <span class="partido-fecha">{{ partido.fecha }} - {{ partido.hora }}</span>
+                    </div>
+                    <div class="partido-equipos">
+                        <div class="equipo-info equipo-local">
+                            <div class="equipo-escudo-mini">⚽</div>
+                            <span class="equipo-nombre-partido">{{ partido.local }}</span>
+                        </div>
+                        <div class="partido-resultado">
+                            {% if partido.jugado %}
+                            <span class="marcador">{{ partido.goles_local }} - {{ partido.goles_visitante }}</span>
+                            {% else %}
+                            <span class="vs">VS</span>
+                            {% endif %}
+                        </div>
+                        <div class="equipo-info equipo-visitante">
+                            <span class="equipo-nombre-partido">{{ partido.visitante }}</span>
+                            <div class="equipo-escudo-mini">⚽</div>
+                        </div>
+                    </div>
+                    {% if partido.arbitro %}
+                    <div class="partido-arbitro">
+                        <span>🔷 Árbitro: {{ partido.arbitro }}</span>
+                    </div>
+                    {% endif %}
+                    {% if partido.jugado %}
+                    <div class="partido-estado-badge finalizado">FINALIZADO</div>
+                    {% else %}
+                    <div class="partido-estado-badge pendiente">PENDIENTE</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-message">No hay partidos programados. Genera el calendario desde el panel de administración.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Poblar filtros de jornadas
+function populateJornadas(partidos, selectId) {
+    const select = document.getElementById(selectId);
+    if (!select) return;
+    
+    const jornadas = [...new Set(Array.from(partidos).map(p => p.dataset.jornada))].sort((a, b) => a - b);
+    
+    jornadas.forEach(jornada => {
+        const option = document.createElement('option');
+        option.value = jornada;
+        option.textContent = `Jornada ${jornada}`;
+        select.appendChild(option);
+    });
+}
+
+const partidosFemenil = document.querySelectorAll('#partidos-femenil .partido-card');
+const partidosVaronil = document.querySelectorAll('#partidos-varonil .partido-card');
+
+populateJornadas(partidosFemenil, 'filtro-jornada-femenil');
+populateJornadas(partidosVaronil, 'filtro-jornada-varonil');
+
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        // Remover clase active de todos los botones
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        // Agregar clase active al botón clickeado
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        
+        // Mostrar/ocultar secciones de partidos
+        const seccionFemenil = document.getElementById('partidos-femenil');
+        const seccionVaronil = document.getElementById('partidos-varonil');
+        const filtroFemenil = document.getElementById('filtro-jornada-femenil');
+        const filtroVaronil = document.getElementById('filtro-jornada-varonil');
+        
+        if (rama === 'femenil') {
+            seccionFemenil.style.display = 'block';
+            seccionVaronil.style.display = 'none';
+            filtroFemenil.style.display = 'block';
+            filtroVaronil.style.display = 'none';
+        } else {
+            seccionFemenil.style.display = 'none';
+            seccionVaronil.style.display = 'block';
+            filtroFemenil.style.display = 'none';
+            filtroVaronil.style.display = 'block';
+        }
+        
+        // Aplicar filtros después de cambiar de rama
+        applyFilters();
+    });
+});
+
+// Filtros
+function applyFilters() {
+    const ramaActiva = document.querySelector('.tab-btn.active').dataset.rama;
+    const jornadaFiltro = document.getElementById(`filtro-jornada-${ramaActiva}`).value;
+    const estadoFiltro = document.getElementById('filtro-estado').value;
+    
+    const partidos = document.querySelectorAll(`#partidos-${ramaActiva} .partido-card`);
+    
+    partidos.forEach(partido => {
+        const jornada = partido.dataset.jornada;
+        const estado = partido.dataset.estado;
+        
+        const matchJornada = !jornadaFiltro || jornada === jornadaFiltro;
+        const matchEstado = !estadoFiltro || estado === estadoFiltro;
+        
+        partido.style.display = matchJornada && matchEstado ? 'block' : 'none';
+    });
+}
+
+document.getElementById('filtro-jornada-femenil').addEventListener('change', applyFilters);
+document.getElementById('filtro-jornada-varonil').addEventListener('change', applyFilters);
+document.getElementById('filtro-estado').addEventListener('change', applyFilters);
+</script>
+{% endblock %}

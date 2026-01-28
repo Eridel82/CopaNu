@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Tablas de Posiciones - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">TABLA DE POSICIONES</h1>
+    <p class="page-subtitle">Clasificación actualizada de ambas ramas</p>
+</div>
+
+<div class="container">
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" data-rama="femenil">RAMA FEMENIL</button>
+            <button class="tab-btn" data-rama="varonil">RAMA VARONIL</button>
+        </div>
+    </div>
+
+    <!-- Tabla Femenil -->
+    <div class="tabla-section" id="tabla-femenil">
+        <div class="tabla-container">
+            <div class="tabla-header">
+                <h3 class="tabla-title">CLASIFICACIÓN FEMENIL</h3>
+                <div class="tabla-legend">
+                    <span class="legend-item"><span class="dot clasificado"></span> Clasificación Fase Final</span>
+                </div>
+            </div>
+            
+            {% if tabla_femenil %}
+            <div class="tabla-responsive">
+                <table class="tabla-posiciones">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">#</th>
+                            <th class="col-equipo">EQUIPO</th>
+                            <th class="col-stat">PJ</th>
+                            <th class="col-stat">PG</th>
+                            <th class="col-stat">PE</th>
+                            <th class="col-stat">PP</th>
+                            <th class="col-stat">GF</th>
+                            <th class="col-stat">GC</th>
+                            <th class="col-stat">DIF</th>
+                            <th class="col-pts">PTS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for equipo in tabla_femenil %}
+                        <tr class="{% if loop.index <= 8 %}clasificado{% endif %}">
+                            <td class="col-pos">
+                                <span class="posicion">{{ loop.index }}</span>
+                            </td>
+                            <td class="col-equipo">
+                                <div class="equipo-cell">
+                                    {% if equipo.escudo %}
+                                    <img src="{{ equipo.escudo }}" alt="{{ equipo.nombre }}" class="mini-escudo">
+                                    {% else %}
+                                    <div class="mini-escudo-placeholder">⚽</div>
+                                    {% endif %}
+                                    <span class="equipo-nombre">{{ equipo.nombre }}</span>
+                                </div>
+                            </td>
+                            <td class="col-stat">{{ equipo.pj }}</td>
+                            <td class="col-stat stat-green">{{ equipo.pg }}</td>
+                            <td class="col-stat">{{ equipo.pe }}</td>
+                            <td class="col-stat stat-red">{{ equipo.pp }}</td>
+                            <td class="col-stat">{{ equipo.gf }}</td>
+                            <td class="col-stat">{{ equipo.gc }}</td>
+                            <td class="col-stat {% if equipo.dif > 0 %}stat-green{% elif equipo.dif < 0 %}stat-red{% endif %}">
+                                {{ '+' if equipo.dif > 0 else '' }}{{ equipo.dif }}
+                            </td>
+                            <td class="col-pts">
+                                <span class="puntos">{{ equipo.pts }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="tabla-footer">
+                <p class="footer-note">
+                    <strong>PJ:</strong> Partidos Jugados | 
+                    <strong>PG:</strong> Partidos Ganados (+3 pts) | 
+                    <strong>PE:</strong> Partidos Empatados (+1 pt) | 
+                    <strong>PP:</strong> Partidos Perdidos (-3 pts) | 
+                    <strong>GF:</strong> Goles a Favor | 
+                    <strong>GC:</strong> Goles en Contra | 
+                    <strong>DIF:</strong> Diferencia de Goles
+                </p>
+            </div>
+            {% else %}
+            <p class="empty-message">No hay datos de la tabla. Los equipos deben jugar partidos para generar la clasificación.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabla Varonil -->
+    <div class="tabla-section" id="tabla-varonil" style="display: none;">
+        <div class="tabla-container">
+            <div class="tabla-header">
+                <h3 class="tabla-title">CLASIFICACIÓN VARONIL</h3>
+                <div class="tabla-legend">
+                    <span class="legend-item"><span class="dot clasificado"></span> Clasificación Fase Final</span>
+                </div>
+            </div>
+            
+            {% if tabla_varonil %}
+            <div class="tabla-responsive">
+                <table class="tabla-posiciones">
+                    <thead>
+                        <tr>
+                            <th class="col-pos">#</th>
+                            <th class="col-equipo">EQUIPO</th>
+                            <th class="col-stat">PJ</th>
+                            <th class="col-stat">PG</th>
+                            <th class="col-stat">PE</th>
+                            <th class="col-stat">PP</th>
+                            <th class="col-stat">GF</th>
+                            <th class="col-stat">GC</th>
+                            <th class="col-stat">DIF</th>
+                            <th class="col-pts">PTS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for equipo in tabla_varonil %}
+                        <tr class="{% if loop.index <= 8 %}clasificado{% endif %}">
+                            <td class="col-pos">
+                                <span class="posicion">{{ loop.index }}</span>
+                            </td>
+                            <td class="col-equipo">
+                                <div class="equipo-cell">
+                                    {% if equipo.escudo %}
+                                    <img src="{{ equipo.escudo }}" alt="{{ equipo.nombre }}" class="mini-escudo">
+                                    {% else %}
+                                    <div class="mini-escudo-placeholder">⚽</div>
+                                    {% endif %}
+                                    <span class="equipo-nombre">{{ equipo.nombre }}</span>
+                                </div>
+                            </td>
+                            <td class="col-stat">{{ equipo.pj }}</td>
+                            <td class="col-stat stat-green">{{ equipo.pg }}</td>
+                            <td class="col-stat">{{ equipo.pe }}</td>
+                            <td class="col-stat stat-red">{{ equipo.pp }}</td>
+                            <td class="col-stat">{{ equipo.gf }}</td>
+                            <td class="col-stat">{{ equipo.gc }}</td>
+                            <td class="col-stat {% if equipo.dif > 0 %}stat-green{% elif equipo.dif < 0 %}stat-red{% endif %}">
+                                {{ '+' if equipo.dif > 0 else '' }}{{ equipo.dif }}
+                            </td>
+                            <td class="col-pts">
+                                <span class="puntos">{{ equipo.pts }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="tabla-footer">
+                <p class="footer-note">
+                    <strong>PJ:</strong> Partidos Jugados | 
+                    <strong>PG:</strong> Partidos Ganados (+3 pts) | 
+                    <strong>PE:</strong> Partidos Empatados (+1 pt) | 
+                    <strong>PP:</strong> Partidos Perdidos (-3 pts) | 
+                    <strong>GF:</strong> Goles a Favor | 
+                    <strong>GC:</strong> Goles en Contra | 
+                    <strong>DIF:</strong> Diferencia de Goles
+                </p>
+            </div>
+            {% else %}
+            <p class="empty-message">No hay datos de la tabla. Los equipos deben jugar partidos para generar la clasificación.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Manejo de tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('tabla-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('tabla-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Animación de entrada de filas
+document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('tbody tr');
+    rows.forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.05}s`;
+        row.classList.add('fade-in-row');
+    });
+});
+</script>
+{% endblock %}

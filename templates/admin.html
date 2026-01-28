@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Administrador - Torneo de Fútbol{% endblock %}
+
+{% block content %}
+<div class="page-header admin-header">
+    <div class="admin-header-content">
+        <div>
+            <h1 class="page-title">PANEL DE ADMINISTRACIÓN</h1>
+            <p class="page-subtitle">Control total del torneo</p>
+        </div>
+        <a href="{{ url_for('admin_logout') }}" class="btn-logout" title="Cerrar sesión">
+            <span class="logout-icon">🚪</span>
+            <span class="logout-text">Cerrar Sesión</span>
+        </a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="admin-grid">
+        <!-- Generar Calendario -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">📅 Generar Calendario</h3>
+            </div>
+            <div class="admin-card-body">
+                <p class="info-note" style="margin-bottom: 1rem; color: var(--color-gray); font-size: 0.9rem;">
+                    ⚽ Los partidos se generan automáticamente con 4 partidos por semana (Lunes, Martes, Miércoles, Jueves) a las 19:00 hrs.
+                </p>
+                <form id="form-generar-calendario">
+                    <div class="form-group">
+                        <label>Rama</label>
+                        <select class="form-select" name="rama" required>
+                            <option value="femenil">Femenil</option>
+                            <option value="varonil">Varonil</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Torneo</label>
+                        <select class="form-select" name="tipo" required>
+                            <option value="ida_vuelta">Ida y Vuelta</option>
+                            <option value="solo_ida">Solo Ida</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha de Inicio (se ajustará al lunes más cercano)</label>
+                        <input type="date" class="form-input" name="fecha_inicio" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generar Partidos</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Resumen de Equipos -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">👥 Resumen de Equipos</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="stats-summary">
+                    <div class="stat-row">
+                        <span class="stat-label">Equipos Femenil:</span>
+                        <span class="stat-value">{{ equipos_femenil|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Equipos Varonil:</span>
+                        <span class="stat-value">{{ equipos_varonil|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Total de Equipos:</span>
+                        <span class="stat-value highlight">{{ equipos_femenil|length + equipos_varonil|length }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('equipos') }}" class="btn btn-outline">Gestionar Equipos</a>
+            </div>
+        </div>
+
+        <!-- Resumen de Partidos -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">⚽ Resumen de Partidos</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="stats-summary">
+                    <div class="stat-row">
+                        <span class="stat-label">Partidos Femenil:</span>
+                        <span class="stat-value">{{ partidos_femenil|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Partidos Varonil:</span>
+                        <span class="stat-value">{{ partidos_varonil|length }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Partidos Jugados:</span>
+                        <span class="stat-value highlight">
+                            {{ (partidos_femenil | selectattr('jugado', 'equalto', True) | list | length) + 
+                               (partidos_varonil | selectattr('jugado', 'equalto', True) | list | length) }}
+                        </span>
+                    </div>
+                </div>
+                <a href="{{ url_for('calendario') }}" class="btn btn-outline">Ver Calendario</a>
+            </div>
+        </div>
+
+        <!-- Editar Partidos -->
+        <div class="admin-card full-width">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">✏️ Editar Información de Partidos</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="tabs">
+                    <button class="tab-btn active" data-rama="femenil">Femenil</button>
+                    <button class="tab-btn" data-rama="varonil">Varonil</button>
+                </div>
+                
+                <div id="editar-femenil" class="editar-partidos-section">
+                    {% if partidos_femenil %}
+                    <div class="partidos-editar-list">
+                        {% for partido in partidos_femenil[:10] %}
+                        <div class="partido-editar-item">
+                            <div class="partido-info-mini">
+                                <strong>J{{ partido.jornada }}</strong>: {{ partido.local }} vs {{ partido.visitante }}
+                            </div>
+                            <div class="partido-edit-inputs">
+                                <input type="date" value="{{ partido.fecha }}" 
+                                       onchange="actualizarPartido('femenil', {{ partido.id }}, 'fecha', this.value)">
+                                <input type="time" value="{{ partido.hora }}" 
+                                       onchange="actualizarPartido('femenil', {{ partido.id }}, 'hora', this.value)">
+                                <input type="text" placeholder="Árbitro" value="{{ partido.arbitro or '' }}" 
+                                       onchange="actualizarPartido('femenil', {{ partido.id }}, 'arbitro', this.value)">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="empty-message">No hay partidos para editar.</p>
+                    {% endif %}
+                </div>
+                
+                <div id="editar-varonil" class="editar-partidos-section" style="display: none;">
+                    {% if partidos_varonil %}
+                    <div class="partidos-editar-list">
+                        {% for partido in partidos_varonil[:10] %}
+                        <div class="partido-editar-item">
+                            <div class="partido-info-mini">
+                                <strong>J{{ partido.jornada }}</strong>: {{ partido.local }} vs {{ partido.visitante }}
+                            </div>
+                            <div class="partido-edit-inputs">
+                                <input type="date" value="{{ partido.fecha }}" 
+                                       onchange="actualizarPartido('varonil', {{ partido.id }}, 'fecha', this.value)">
+                                <input type="time" value="{{ partido.hora }}" 
+                                       onchange="actualizarPartido('varonil', {{ partido.id }}, 'hora', this.value)">
+                                <input type="text" placeholder="Árbitro" value="{{ partido.arbitro or '' }}" 
+                                       onchange="actualizarPartido('varonil', {{ partido.id }}, 'arbitro', this.value)">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="empty-message">No hay partidos para editar.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="admin-card full-width">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">⚡ Acciones Rápidas</h3>
+            </div>
+            <div class="admin-card-body">
+                <div class="quick-actions">
+                    <a href="{{ url_for('equipos') }}" class="action-btn">
+                        <span class="action-icon">👥</span>
+                        <span class="action-label">Gestionar Equipos</span>
+                    </a>
+                    <a href="{{ url_for('editar_calendario') }}" class="action-btn">
+                        <span class="action-icon">📅</span>
+                        <span class="action-label">Editar Calendario</span>
+                    </a>
+                    <a href="{{ url_for('resultados') }}" class="action-btn">
+                        <span class="action-icon">📊</span>
+                        <span class="action-label">Registrar Resultados</span>
+                    </a>
+                    <a href="{{ url_for('tablas') }}" class="action-btn">
+                        <span class="action-icon">🏆</span>
+                        <span class="action-label">Ver Tablas</span>
+                    </a>
+                    <a href="{{ url_for('goleadores') }}" class="action-btn">
+                        <span class="action-icon">⚽</span>
+                        <span class="action-label">Goleadores</span>
+                    </a>
+                    <a href="{{ url_for('fase_final') }}" class="action-btn">
+                        <span class="action-icon">🎯</span>
+                        <span class="action-label">Fase Final</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Generar calendario
+document.getElementById('form-generar-calendario').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const data = {
+        rama: formData.get('rama'),
+        tipo: formData.get('tipo'),
+        fecha_inicio: formData.get('fecha_inicio')
+    };
+    
+    if (!confirm(`¿Generar calendario para la rama ${data.rama}?`)) return;
+    
+    try {
+        const response = await fetch('/api/partidos/generar', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+            const result = await response.json();
+            showNotification(`${result.partidos} partidos generados exitosamente`, 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            const error = await response.json();
+            showNotification(error.error || 'Error al generar partidos', 'error');
+        }
+    } catch (error) {
+        showNotification('Error de conexión', 'error');
+    }
+});
+
+// Tabs para editar partidos
+document.querySelectorAll('.admin-card .tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('.admin-card .tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const rama = this.dataset.rama;
+        document.getElementById('editar-femenil').style.display = 
+            rama === 'femenil' ? 'block' : 'none';
+        document.getElementById('editar-varonil').style.display = 
+            rama === 'varonil' ? 'block' : 'none';
+    });
+});
+
+// Actualizar partido
+async function actualizarPartido(rama, partidoId, campo, valor) {
+    try {
+        const response = await fetch(`/api/partidos/${rama}/${partidoId}`, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({[campo]: valor})
+        });
+        
+        if (response.ok) {
+            showNotification('Partido actualizado', 'success');
+        }
+    } catch (error) {
+        showNotification('Error al actualizar', 'error');
+    }
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+</script>
+{% endblock %}
